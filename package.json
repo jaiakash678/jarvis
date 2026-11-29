@@ -1,0 +1,10 @@
+{
+  "name": "jarvis-voice-assistant",
+  "version": "1.0.0",
+  "description": "J.A.R.V.I.S. AI Voice Assistant with Golden Neural Core and Cyan Telemetry HUD",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
