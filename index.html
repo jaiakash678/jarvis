@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. // Neural Voice & Visual Telemetry Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-mode="core" data-state="standby">
+  <!-- Ambient Scanline & Vignette Layers -->
+  <div class="hud-grid-overlay" aria-hidden="true"></div>
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Status Header -->
+  <header class="top-bar">
+    <div class="brand-cluster">
+      <div class="status-beacon" id="statusBeacon"></div>
+      <div class="brand-text">
+        <span class="brand-title">J.A.R.V.I.S.</span>
+        <span class="brand-sub" id="modeSubtitle">NEURAL VOICE CORE // STANDBY</span>
+      </div>
+    </div>
+
+    <div class="mode-switcher" role="tablist" aria-label="Interface Mode">
+      <button id="btnModeCore" class="mode-tab active" role="tab" aria-selected="true" title="Golden Voice Conversation Core">
+        <span class="dot gold"></span> VOICE CORE
+      </button>
+      <button id="btnModeHud" class="mode-tab" role="tab" aria-selected="false" title="Cyan Visual Data Telemetry HUD">
+        <span class="dot cyan"></span> DATA HUD
+      </button>
+    </div>
+
+    <div class="header-actions">
+      <div class="state-pill" id="statePill">STANDBY</div>
+      <button id="btnSound" class="icon-btn" title="Toggle HUD Sound & Voice Output" aria-label="Toggle Sound">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+      <button id="btnSettings" class="icon-btn" title="AI & Voice Settings" aria-label="Open Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MODE 1: GOLDEN NEURAL VOICE CORE (Image 1) -->
+  <main id="coreView" class="view-layer core-view active">
+    <canvas id="coreCanvas" class="full-canvas"></canvas>
+
+    <div class="core-hud-corners" aria-hidden="true">
+      <div class="corner-readout top-left">
+        <span class="mono-label">SYNAPSE MATRIX</span>
+        <span class="mono-val" id="coreSynapseRate">98.4% COHERENCE</span>
+      </div>
+      <div class="corner-readout top-right">
+        <span class="mono-label">VOICE LINK</span>
+        <span class="mono-val" id="coreVoiceLink">READY // WEB SPEECH</span>
+      </div>
+    </div>
+
+    <!-- Live Transcript & Jarvis Spoken Output Overlay -->
+    <section class="core-dialogue" aria-live="polite">
+      <div class="transcript-line user-line" id="coreUserLine">
+        <span class="speaker-tag">YOU</span>
+        <span class="line-text" id="userTranscriptText">Click the orb or microphone to start speaking with J.A.R.V.I.S.</span>
+      </div>
+      <div class="transcript-line jarvis-line" id="coreJarvisLine">
+        <span class="speaker-tag">J.A.R.V.I.S.</span>
+        <span class="line-text" id="jarvisResponseText">All neural systems online. How may I assist you today?</span>
+      </div>
+    </section>
+
+    <!-- Quick Prompt Chips -->
+    <div class="quick-chips" id="quickChips">
+      <button class="chip" data-prompt="Show system diagnostics">System Diagnostics</button>
+      <button class="chip" data-prompt="What is the weather in Tokyo?">Weather in Tokyo</button>
+      <button class="chip" data-prompt="Compare energy output of Arc Reactor vs Solar vs Nuclear">Compare Energy Chart</button>
+      <button class="chip" data-prompt="Show my mission tasks">Mission Tasks</button>
+      <button class="chip" data-prompt="Tell me about black holes">Black Holes Briefing</button>
+    </div>
+  </main>
+
+  <!-- MODE 2: CYAN VISUAL DATA TELEMETRY HUD (Image 2) -->
+  <section id="hudView" class="view-layer hud-view" aria-hidden="true">
+    <div class="hud-grid">
+      <!-- LEFT TELEMETRY COLUMN -->
+      <div class="hud-column left-col">
+        <!-- Audio / Voice Waveform Panel -->
+        <article class="hud-panel">
+          <div class="panel-header">
+            <span>AUDIO SPECTRUM // 48 KHZ</span>
+            <span class="panel-badge" id="audioBadge">LIVE I/O</span>
+          </div>
+          <canvas id="audioWaveCanvas" class="spark-canvas" height="64"></canvas>
+          <div class="metric-row">
+            <div><span class="k">CHANNELS</span><span class="v">STEREO</span></div>
+            <div><span class="k">BITRATE</span><span class="v">320 KBPS</span></div>
+            <div><span class="k">VOICE</span><span class="v" id="hudVoiceState">IDLE</span></div>
+          </div>
+        </article>
+
+        <!-- CPU & Memory Telemetry -->
+        <article class="hud-panel">
+          <div class="panel-header">
+            <span>CPU &amp; NEURAL COMPUTE</span>
+            <span class="panel-badge" id="cpuAvgBadge">0%</span>
+          </div>
+          <canvas id="cpuWaveCanvas" class="spark-canvas" height="72"></canvas>
+          <div class="bar-group">
+            <div class="bar-label">
+              <span>CPU LOAD</span>
+              <span id="cpuSummaryText">0% // 0 CORES</span>
+            </div>
+            <div class="hud-progress"><div id="cpuProgressBar" class="hud-progress-fill" style="width: 24%"></div></div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-label">
+              <span>MEMORY (RAM)</span>
+              <span id="ramSummaryText">0 / 0 GB</span>
+            </div>
+            <div class="hud-progress"><div id="ramProgressBar" class="hud-progress-fill" style="width: 45%"></div></div>
+          </div>
+        </article>
+
+        <!-- Network & Host Uptime -->
+        <article class="hud-panel">
+          <div class="panel-header">
+            <span>NETWORK TRAFFIC // TELEMETRY</span>
+            <span class="panel-badge" id="netIpBadge">127.0.0.1</span>
+          </div>
+          <canvas id="netWaveCanvas" class="spark-canvas" height="62"></canvas>
+          <div class="metric-row">
+            <div><span class="k">UPTIME</span><span class="v" id="uptimeText">00:00:00</span></div>
+            <div><span class="k">IFACE</span><span class="v" id="ifaceText">ETH0</span></div>
+            <div><span class="k">LINK</span><span class="v">ENCRYPTED</span></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- CENTER ARC REACTOR + QUERY DATA STAGE -->
+      <div class="hud-center-col">
+        <!-- Top JARVIS OS User Badge (from Image 2) -->
+        <div class="jarvis-os-badge">
+          <div class="os-lens"></div>
+          <div class="os-meta">
+            <div class="os-title">JARVIS OS <span class="os-ver">Ver 4.2</span></div>
+            <div class="os-user" id="hudOperatorName">User: Operator</div>
+          </div>
+        </div>
+
+        <div class="reactor-stage">
+          <canvas id="hudCoreCanvas" class="reactor-canvas"></canvas>
+        </div>
+
+        <!-- Contextual Visual Data Output Card -->
+        <article class="hud-panel visual-data-card" id="visualDataCard">
+          <div class="panel-header">
+            <span id="visualDataTitle">CONTEXTUAL VISUAL OUTPUT // STANDBY</span>
+            <span class="panel-badge" id="visualDataType">TELEMETRY</span>
+          </div>
+          <div class="visual-data-body" id="visualDataBody">
+            <p class="visual-summary">Ask J.A.R.V.I.S. for weather, system diagnostics, comparisons, calculations, timers, or knowledge briefings to render interactive HUD data here.</p>
+          </div>
+        </article>
+
+        <div class="stark-footer">STARK INDUSTRIES // HOLOGRAPHIC DATA INTERFACE</div>
+      </div>
+
+      <!-- RIGHT TELEMETRY COLUMN -->
+      <div class="hud-column right-col">
+        <!-- System Info Panel -->
+        <article class="hud-panel">
+          <div class="panel-header">
+            <span>HOST MATRIX // SYSTEM</span>
+            <span class="panel-badge" id="hostBadge">ONLINE</span>
+          </div>
+          <div class="sys-grid">
+            <div class="sys-item"><span class="k">HOST</span><span class="v" id="hostNameText">--</span></div>
+            <div class="sys-item"><span class="k">OS</span><span class="v" id="osText">--</span></div>
+            <div class="sys-item"><span class="k">ARCH</span><span class="v" id="archText">--</span></div>
+            <div class="sys-item"><span class="k">AI ENGINE</span><span class="v" id="aiEngineText">LOCAL NEURAL</span></div>
+          </div>
+          <div class="hud-mini-actions">
+            <button class="hud-mini-btn" data-prompt="Run full system scan">RUN SCAN</button>
+            <button class="hud-mini-btn" data-prompt="Switch to voice core">VOICE CORE</button>
+          </div>
+        </article>
+
+        <!-- Weather & Local Time Card (styled like Image 2) -->
+        <article class="hud-panel weather-panel">
+          <div class="panel-header">
+            <span id="wxLocation">MALIBU, CA</span>
+            <span class="panel-badge" id="wxSourceBadge">LOCAL</span>
+          </div>
+          <div class="wx-hero">
+            <div class="wx-temp-wrap">
+              <div class="wx-temp" id="wxTemp">24°C</div>
+              <div class="wx-cond" id="wxCond">Clear &amp; Fair</div>
+            </div>
+            <div class="wx-clock-wrap">
+              <div class="wx-clock" id="hudClock">00:00:00</div>
+              <div class="wx-date" id="hudDate">--</div>
+            </div>
+          </div>
+          <div class="wx-details" id="wxDetails">
+            <span>Humidity: 42%</span>
+            <span>Feels Like: 25°</span>
+            <span>Wind: 12 km/h</span>
+            <span>Pressure: 1015 mb</span>
+          </div>
+          <div class="wx-forecast" id="wxForecast"></div>
+        </article>
+
+        <!-- Conversation Log in HUD Mode -->
+        <article class="hud-panel hud-log-panel">
+          <div class="panel-header">
+            <span>MISSION LOG // DIALOGUE</span>
+            <span class="panel-badge">ACTIVE</span>
+          </div>
+          <div class="hud-chat-log" id="hudChatLog"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHARED BOTTOM COMMAND & VOICE DOCK -->
+  <footer class="command-dock">
+    <button id="micButton" class="mic-orb-btn" title="Start / Stop Voice Recognition (Spacebar)" aria-label="Activate Voice Assistant">
+      <span class="mic-ring"></span>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="23"></line>
+        <line x1="8" y1="23" x2="16" y2="23"></line>
+      </svg>
+    </button>
+
+    <form id="commandForm" class="command-form" autocomplete="off">
+      <input
+        id="commandInput"
+        type="text"
+        placeholder="Speak to J.A.R.V.I.S. or type a command (e.g. 'What's the weather in London?', 'Show system diagnostics')..."
+        aria-label="Command input"
+      />
+      <button type="submit" class="send-btn">TRANSMIT</button>
+    </form>
+
+    <button id="wakeToggle" class="wake-btn" title="Toggle Continuous Wake-Word Listening ('Hey Jarvis')">
+      WAKE: OFF
+    </button>
+  </footer>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+      <div class="modal-header">
+        <h2 id="settingsHeading">J.A.R.V.I.S. CONFIGURATION</h2>
+        <button id="closeSettings" class="icon-btn" aria-label="Close Settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Operator Name</span>
+          <input id="settingOperator" type="text" value="Operator" placeholder="Tony Stark" />
+        </label>
+        <label class="field">
+          <span>Default Weather City</span>
+          <input id="settingCity" type="text" value="Malibu" placeholder="Malibu" />
+        </label>
+        <label class="field">
+          <span>Speech Synthesis Voice</span>
+          <select id="settingVoice"></select>
+        </label>
+        <label class="field">
+          <span>Optional OpenAI-Compatible API Key (Stored locally in browser)</span>
+          <input id="settingApiKey" type="password" placeholder="sk-... (leave blank for built-in Jarvis brain)" />
+        </label>
+        <label class="field">
+          <span>API Endpoint URL</span>
+          <input id="settingApiUrl" type="text" value="https://api.openai.com/v1/chat/completions" />
+        </label>
+        <label class="field">
+          <span>Model Name</span>
+          <input id="settingModel" type="text" value="gpt-4o-mini" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="saveSettings" class="primary-btn">SAVE CONFIGURATION</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
